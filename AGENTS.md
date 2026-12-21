@@ -6,7 +6,7 @@ Guidance for AI coding agents working in this repository. See the [README](READM
 
 Angular 22 application (standalone components, zoneless, signals). The app ships no global chrome (header, sidebar, navigation) and renders only its body: it can be embedded in a host shell, or run standalone. No integration mechanism is assumed.
 
-Package manager: **pnpm** (version pinned in the `packageManager` field of package.json). Node 24 (`.nvmrc`).
+Package manager: **pnpm** (version pinned in the `packageManager` field of package.json). Node 26 (`.nvmrc`).
 
 ## Commands
 
@@ -131,6 +131,7 @@ Before considering a change done, run the same pipeline as CI: `format:check`, `
 - The HEALTHCHECK targets `127.0.0.1`, not `localhost`: nginx listens on IPv4 only and `localhost` resolves to `::1` in the alpine image. The `docker` job of `ci.yml` waits for the container to be healthy. The runtime image is `nginx-unprivileged`: nginx listens on 8080 because an unprivileged user cannot bind 80, and the `docker` job fails if the container runs as uid 0.
 - The required status check `ci` is the gate job at the end of `ci.yml`, not a build job: a new CI job must be added to its `needs`, or its failure will not block a merge. It runs `if: always()`, never `!cancelled()`: a skipped required check counts as passing and a cancelled run must turn the gate red.
 - Dependabot never bumps the Node major in the Dockerfile: it follows `.nvmrc` and the CI `node-version`, changed together by hand.
+- Node images from 25 on ship without corepack, so the Dockerfile installs it with npm before `corepack enable`; pnpm itself still comes from the `packageManager` field.
 - `errorHandlerInterceptor` only logs, with the `X-Trace-Id` the API answers every request with, which matches the `traceId` of the backend log lines. Showing a failure is the job of the screen that asked (each store owns an `error` signal), because a toaster raised from the interceptor would duplicate or replace that message. It ignores URLs outside the API base URL.
 - The app initializer in `transloco-provider.ts` waits for the active language to load: without it the first paint shows missing-translation warnings.
 - `close()` on a `<dialog>` restores focus to the element that opened it. After a deletion the focus is moved to the list heading (`user-list-page.ts`), because the row that held it is about to disappear.
