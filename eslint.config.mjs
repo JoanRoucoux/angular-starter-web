@@ -1,6 +1,6 @@
 // @ts-check
 import eslint from '@eslint/js';
-import sheriff from '@softarc/eslint-plugin-sheriff';
+import sheriff from '@sheriff-arch/eslint-plugin-sheriff';
 import angular from 'angular-eslint';
 import prettierRecommended from 'eslint-plugin-prettier/recommended';
 import { defineConfig, globalIgnores } from 'eslint/config';
